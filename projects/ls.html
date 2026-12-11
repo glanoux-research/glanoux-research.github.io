@@ -56,6 +56,21 @@
     .limits li { margin-bottom: .6rem; }
     .limits strong { color: var(--pf-ink); }
     .back { margin-top: 3rem; font-size: .95rem; }
+    .term { margin: 2.4rem 0 0; background: var(--pf-surface); border: 1px solid var(--pf-line); border-radius: var(--pf-radius); overflow: hidden; }
+    .term-bar { display: flex; align-items: center; gap: .45rem; padding: .55rem .9rem; border-bottom: 1px solid var(--pf-line); background: var(--pf-surface-2); }
+    .term-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--pf-line-strong); }
+    .term-bar i:first-child { background: var(--pf-hot); }
+    .term-bar i:nth-child(3) { background: var(--pf-accent); }
+    .term-bar span { margin-left: auto; font: 500 .72rem/1 var(--pf-mono); color: var(--pf-muted); letter-spacing: .04em; }
+    .term-cmds { display: flex; flex-wrap: wrap; gap: .45rem; padding: .8rem .9rem 0; }
+    .term-cmds button { font: 500 .84rem/1 var(--pf-mono); padding: .5rem .7rem; border-radius: 6px; border: 1px solid var(--pf-line-strong); background: var(--pf-bg); color: var(--pf-ink-2); cursor: pointer; }
+    .term-cmds button:hover { border-color: var(--pf-accent); color: var(--pf-accent); }
+    .term-cmds button[aria-pressed="true"] { background: var(--pf-accent); border-color: var(--pf-accent); color: var(--pf-bg); }
+    .term pre { margin: .8rem .9rem 0; border: 0; padding: .9rem 1rem; background: var(--pf-bg); min-height: 13.5rem; tab-size: 4; white-space: pre; }
+    .term pre .p { color: var(--pf-accent); }
+    .term pre .dot { color: var(--pf-hot); }
+    .term-note { margin: 0; padding: .7rem .9rem .9rem; font-size: .9rem; color: var(--pf-ink-2); }
+    .term-src { padding: 0 .9rem .9rem; font-size: .82rem; color: var(--pf-muted); margin: 0; }
     @media (max-width: 640px) {
       main { padding-top: 2.4rem; }
       .two { grid-template-columns: 1fr; }
@@ -150,6 +165,19 @@
     </dl>
   </header>
 
+  <section aria-labelledby="try" class="try">
+    <h2 id="try">Try it</h2>
+    <p class="muted">Pick a command to see what the current version prints. Nothing runs in your browser: these are real outputs, recorded by compiling the repository’s <code>ls.c</code> and running it in a small test folder.</p>
+    <div class="term">
+      <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>test-folder · bash</span></div>
+      <div class="term-cmds" role="group" aria-label="Commands" id="term-cmds"></div>
+      <pre aria-live="polite"><code id="term-out"></code></pre>
+      <p class="term-note" id="term-note"></p>
+      <p class="term-src">Test folder: <code>ls.c</code>, <code>Makefile</code>, <code>README.md</code>, <code>.gitignore</code> and a <code>src/</code> directory.</p>
+    </div>
+    <noscript><p class="muted">The commands and their outputs are shown in the “Running it” section below.</p></noscript>
+  </section>
+
   <section aria-labelledby="why">
     <h2 id="why">Why I am building it</h2>
     <p class="muted"><code>ls</code> is one of the first commands anyone learns, and one of the least questioned. I wanted to see what sits underneath it, so I read the professional version in <a href="https://github.com/coreutils/coreutils/blob/master/src/ls.c" target="_blank" rel="noopener noreferrer">GNU coreutils</a> and started writing the smallest version I could understand line by line. It is a fun, educational project to practise C and learn how a file system exposes its directories.</p>
@@ -240,5 +268,27 @@ closedir(dir);</code></pre>
     <p class="back"><a href="/projects/">← All projects</a> · <a href="https://github.com/glanoux-research/funls" target="_blank" rel="noopener noreferrer">Code on GitHub</a></p>
   </section>
 </main>
+<script>
+(function () {
+  var RUNS = [{"cmd": "make", "out": ["gcc -Wall -Wextra -O0 ls.c -o ls"], "note": "The Makefile compiles the single source file with all the common warnings on and no optimisation."}, {"cmd": "./ls", "out": ["\t ls.c", "\t src", "\t Makefile", "\t README.md"], "note": "Names only, in the order readdir returns them, not alphabetical. Names starting with a dot are hidden."}, {"cmd": "./ls -a", "out": ["\t ls.c", "\t .gitignore", "\t src", "\t Makefile", "\t .", "\t ..", "\t README.md"], "note": "With -a, every entry readdir returns is printed, including .gitignore and the . and .. entries."}, {"cmd": "./ls -l", "out": ["\t 18229863 ls.c 4273331807714134876 24 8", "\t 18229860 src 6572841901607339149 24 4", "\t 18229862 Makefile 7827066046285994127 32 8", "\t 18229861 README.md 9223372036854775807 32 8"], "note": "For now -l prints the raw dirent fields: inode, name, offset, record length and type (8 = regular file, 4 = directory). It is not yet the real long format."}, {"cmd": "./ls -a -l", "out": ["\t 18229863 ls.c 4273331807714134876 24 8", "\t 18229864 .gitignore 4588275698745875494 32 8", "\t 18229860 src 6572841901607339149 24 4", "\t 18229862 Makefile 7827066046285994127 32 8", "\t 18229858 . 8209181710159744690 24 4", "\t 18229857 .. 8367265305031181784 24 4", "\t 18229861 README.md 9223372036854775807 32 8"], "note": "Both options together, given as separate arguments."}, {"cmd": "./ls -la", "out": ["\t ls.c", "\t src", "\t Makefile", "\t README.md"], "note": "Combined flags are not parsed yet: -la is ignored, so the output is the same as plain ./ls."}];
+  var cmds = document.getElementById('term-cmds'), out = document.getElementById('term-out'), note = document.getElementById('term-note');
+  function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function show(i) {
+    var r = RUNS[i];
+    out.innerHTML = '<span class="p">$</span> ' + esc(r.cmd) + '\n' + r.out.map(function (l) {
+      return /^\t (\.|\d+ \.)/.test(l) ? '<span class="dot">' + esc(l) + '</span>' : esc(l);
+    }).join('\n');
+    note.textContent = r.note;
+    cmds.querySelectorAll('button').forEach(function (b, j) { b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
+  }
+  RUNS.forEach(function (r, i) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = r.cmd;
+    b.addEventListener('click', function () { show(i); });
+    cmds.appendChild(b);
+  });
+  show(1);
+})();
+</script>
 </body>
 </html>
