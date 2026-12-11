@@ -13,14 +13,14 @@ The site has five pages:
 | Page | Content |
 |---|---|
 | `/` | Introduction and three featured projects |
-| `/projects/` | All six project cards |
+| `/projects/` | All eight project cards |
 | `/about/` | Journey, skills and interests |
 | `/blog/` | Notes and photos from conferences and events |
 | `/contact/` | Contact channels and the comments thread |
 
 The site used to be a single page. `site.js` sends old links to its sections (`/#projects`, `/#parcours`, `/#competences`, `/#commentaires`) to the matching new page. `sitemap.xml` lists every page for search engines.
 
-The projects page links to seven project pages in `projects/`. Six are interactive reports; `live-translation.html` presents the [live_translation](https://github.com/glanoux-research/live_translation) repository. Each one is a self-contained interactive report (simulation replay, trained policy, flight log or data animation) with no runtime dependency other than Google Fonts and, for the 3D pages, cdnjs.
+The projects page links to ten project pages in `projects/`. Eight are interactive reports; `live-translation.html` presents the [live_translation](https://github.com/glanoux-research/live_translation) repository and `ls.html` presents the [funls](https://github.com/glanoux-research/funls) repository (a homemade `ls` in C). Each interactive report is self-contained (simulation replay, trained policy, flight log or data animation) with no runtime dependency other than Google Fonts and, for the 3D pages, cdnjs.
 
 ## Photos
 

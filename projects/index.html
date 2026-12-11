@@ -104,6 +104,12 @@
       "position": 9,
       "url": "https://glanoux-research.github.io/projects/live-translation.html",
       "name": "Live Translation"
+     },
+     {
+      "@type": "ListItem",
+      "position": 10,
+      "url": "https://glanoux-research.github.io/projects/ls.html",
+      "name": "Homemade ls"
      }
     ]
    }
@@ -121,6 +127,20 @@
    },
    "url": "https://glanoux-research.github.io/projects/live-translation.html",
    "description": "Real-time Korean-to-English speech translation on a local GPU: a WebSocket client and a faster-whisper server."
+  },
+  {
+   "@type": "SoftwareSourceCode",
+   "name": "Homemade ls",
+   "codeRepository": "https://github.com/glanoux-research/funls",
+   "programmingLanguage": "C",
+   "author": {
+    "@type": "Person",
+    "@id": "https://glanoux-research.github.io/#person",
+    "name": "Gabriel Lanoux",
+    "url": "https://glanoux-research.github.io/"
+   },
+   "url": "https://glanoux-research.github.io/projects/ls.html",
+   "description": "A homemade version of the Unix ls command in C, built on opendir and readdir, with -a and a raw -l mode."
   }
  ]
 }
@@ -208,6 +228,15 @@
             <h3><a href="/projects/live-translation.html" data-i18n="ltTitle">Live Translation</a></h3>
             <p data-i18n="ltText">Real-time Korean-to-English translation of lectures, running on my own GPU: a laptop streams microphone audio over a WebSocket to a faster-whisper server, which sends back English text. Built because my courses at SNU are taught in Korean.</p>
             <p class="links"><a href="https://github.com/glanoux-research/live_translation" target="_blank" rel="noopener noreferrer" data-i18n="codeOnGithub">Code on GitHub</a></p>
+          </div>
+        </article>
+        <article class="project">
+          <a class="thumb" href="/projects/ls.html" tabindex="-1" aria-hidden="true"><img src="/assets/thumbs/ls.jpg" alt="" width="800" height="500" loading="lazy"></a>
+          <div class="project-body">
+            <p class="tag" data-i18n="lsTag">C · Unix internals</p>
+            <h3><a href="/projects/ls.html" data-i18n="lsTitle">Homemade ls</a></h3>
+            <p data-i18n="lsText">What happens when you type ls? My own version of the command, written by hand in C: it reads the current directory with opendir and readdir, hides dotfiles unless -a is given, and prints the raw directory records with -l.</p>
+            <p class="links"><a href="https://github.com/glanoux-research/funls" target="_blank" rel="noopener noreferrer" data-i18n="codeOnGithub">Code on GitHub</a></p>
           </div>
         </article>
       </div>
