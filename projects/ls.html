@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A homemade version of the Unix ls command, written by hand in C to see what opendir and readdir actually return. By Gabriel Lanoux.">
+  <meta name="description" content="Work in progress: a homemade version of the Unix ls command, written by hand in C to see what opendir and readdir return. By Gabriel Lanoux.">
   <meta name="theme-color" content="#eef2f3" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0b151b" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -67,14 +67,14 @@
   <meta property="og:site_name" content="Gabriel Lanoux">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Homemade ls · Gabriel Lanoux">
-  <meta property="og:description" content="A homemade version of the Unix ls command, written by hand in C to see what opendir and readdir actually return. By Gabriel Lanoux.">
+  <meta property="og:description" content="Work in progress: a homemade version of the Unix ls command, written by hand in C to see what opendir and readdir return. By Gabriel Lanoux.">
   <meta property="og:url" content="https://glanoux-research.github.io/projects/ls.html">
   <meta property="og:image" content="https://glanoux-research.github.io/assets/thumbs/ls.jpg">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="fr_FR">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Homemade ls · Gabriel Lanoux">
-  <meta name="twitter:description" content="A homemade version of the Unix ls command, written by hand in C to see what opendir and readdir actually return. By Gabriel Lanoux.">
+  <meta name="twitter:description" content="Work in progress: a homemade version of the Unix ls command, written by hand in C to see what opendir and readdir return. By Gabriel Lanoux.">
   <meta name="twitter:image" content="https://glanoux-research.github.io/assets/thumbs/ls.jpg">
   <script type="application/ld+json">
 {
@@ -86,7 +86,7 @@
    "url": "https://glanoux-research.github.io/projects/ls.html",
    "name": "Homemade ls",
    "headline": "Homemade ls",
-   "description": "A homemade version of the Unix ls command, written by hand in C to see what opendir and readdir actually return. By Gabriel Lanoux.",
+   "description": "Work in progress: a homemade version of the Unix ls command, written by hand in C to see what opendir and readdir return. By Gabriel Lanoux.",
    "image": "https://glanoux-research.github.io/assets/thumbs/ls.jpg",
    "author": {
     "@type": "Person",
@@ -95,6 +95,8 @@
     "url": "https://glanoux-research.github.io/"
    },
    "inLanguage": "en",
+   "creativeWorkStatus": "In progress",
+   "dateCreated": "2026-12-10",
    "isPartOf": {
     "@id": "https://glanoux-research.github.io/#website"
    }
@@ -132,15 +134,16 @@
 
 <main id="main">
   <header>
-    <p class="eyebrow">C · Unix · file systems · learning project</p>
+    <p class="eyebrow">C · Unix · file systems · work in progress</p>
     <h1>Homemade ls</h1>
-    <p class="lede">What actually happens when you type <code>ls</code>? To find out, I wrote my own version of the command in C, by hand, and looked at what the system really hands back when a program reads a directory.</p>
+    <p class="lede">What actually happens when you type <code>ls</code>? To find out, I am writing my own version of the command in C, by hand, and looking at what the system really hands back when a program reads a directory. I started on 10 December 2026, so this page shows the first working version, not a finished tool.</p>
     <div class="actions">
       <a class="button primary" href="https://github.com/glanoux-research/funls" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Code on GitHub</a>
       <a class="button" href="#how-it-works">How it works</a>
     </div>
     <dl class="facts">
-      <div><dt>Language</dt><dd>C, one 86-line file</dd></div>
+      <div><dt>Status</dt><dd>In progress, started 10 Dec 2026</dd></div>
+      <div><dt>Language</dt><dd>C, one 86-line file so far</dd></div>
       <div><dt>API</dt><dd><code>dirent.h</code>: opendir, readdir</dd></div>
       <div><dt>Options</dt><dd><code>-a</code> and <code>-l</code></dd></div>
       <div><dt>Build</dt><dd><code>make</code>, gcc with <code>-Wall -Wextra</code></dd></div>
@@ -148,12 +151,12 @@
   </header>
 
   <section aria-labelledby="why">
-    <h2 id="why">Why I built it</h2>
-    <p class="muted"><code>ls</code> is one of the first commands anyone learns, and one of the least questioned. I wanted to see what sits underneath it, so I read the professional version in <a href="https://github.com/coreutils/coreutils/blob/master/src/ls.c" target="_blank" rel="noopener noreferrer">GNU coreutils</a> and then wrote the smallest version I could understand line by line. It is a fun, educational project to practise C and learn how a file system exposes its directories.</p>
+    <h2 id="why">Why I am building it</h2>
+    <p class="muted"><code>ls</code> is one of the first commands anyone learns, and one of the least questioned. I wanted to see what sits underneath it, so I read the professional version in <a href="https://github.com/coreutils/coreutils/blob/master/src/ls.c" target="_blank" rel="noopener noreferrer">GNU coreutils</a> and started writing the smallest version I could understand line by line. It is a fun, educational project to practise C and learn how a file system exposes its directories.</p>
   </section>
 
   <section aria-labelledby="how-it-works">
-    <h2 id="how-it-works">How it works</h2>
+    <h2 id="how-it-works">How it works so far</h2>
     <div class="two">
       <div class="card">
         <p class="label">Step 1 · arguments</p>
@@ -180,7 +183,7 @@
 
   <section aria-labelledby="core">
     <h2 id="core">The core loop</h2>
-    <p class="muted">The heart of the program, slightly shortened:</p>
+    <p class="muted">The heart of the current version, slightly shortened:</p>
 <pre><code>DIR *dir = opendir(<span class="k">"."</span>);
 <span class="k">if</span> (dir == NULL) { perror(<span class="k">"opendir"</span>); <span class="k">return</span> 1; }
 
@@ -225,13 +228,14 @@ closedir(dir);</code></pre>
   </section>
 
   <section aria-labelledby="limits">
-    <h2 id="limits">Limits</h2>
+    <h2 id="limits">Where it stands</h2>
+    <p class="muted">This is the first working version, and the project is still in progress. Here is what the current code does not do yet:</p>
     <ul class="limits">
       <li><strong>Current directory only.</strong> The program always lists <code>.</code>; a path given on the command line is ignored.</li>
       <li><strong>No sorting.</strong> Entries appear in the order the file system returns them.</li>
       <li><strong><code>-l</code> is not the real long format.</strong> It shows the raw <code>dirent</code> fields, not permissions, owner, size or dates, which would need a call to <code>stat</code> for each entry.</li>
       <li><strong>Options must be separate.</strong> <code>-a -l</code> works, but <code>-la</code> is not recognised and is silently ignored.</li>
-      <li><strong>A learning project.</strong> It is not optimised yet and is not meant to replace the system <code>ls</code>.</li>
+      <li><strong>Not optimised yet.</strong> It is a learning project, not meant to replace the system <code>ls</code>.</li>
     </ul>
     <p class="back"><a href="/projects/">← All projects</a> · <a href="https://github.com/glanoux-research/funls" target="_blank" rel="noopener noreferrer">Code on GitHub</a></p>
   </section>
