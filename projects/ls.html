@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A homemade version of the Unix ls command, written by hand in C to see what opendir and readdir actually return. By Gabriel Lanoux.">
+  <meta name="theme-color" content="#eef2f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b151b" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+  <link rel="stylesheet" href="/assets/theme.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--pf-bg); color: var(--pf-ink); font: 16px/1.65 var(--pf-sans); -webkit-text-size-adjust: 100%; }
+    a { color: var(--pf-accent); text-underline-offset: .18em; text-decoration-thickness: 1px; }
+    a:hover { color: var(--pf-accent-ink); }
+    :focus-visible { outline: 2px solid var(--pf-accent); outline-offset: 3px; border-radius: 4px; }
+    main { max-width: 52rem; margin: 0 auto; padding: 3.5rem 16px 5rem; }
+    h1, h2, h3 { font-family: var(--pf-cond); font-weight: 600; line-height: 1.15; letter-spacing: -.005em; text-wrap: balance; }
+    h1 { font-size: clamp(2.4rem, 6vw, 3.4rem); margin: 0 0 1rem; }
+    h2 { font-size: clamp(1.45rem, 3vw, 1.8rem); margin: 0 0 .7rem; }
+    h3 { font-size: 1.1rem; margin: 1.4rem 0 .4rem; }
+    p { margin: 0 0 1rem; }
+    .eyebrow, .label { font: 500 .74rem/1.4 var(--pf-mono); text-transform: uppercase; letter-spacing: .07em; color: var(--pf-accent); }
+    .eyebrow { margin: 0 0 .8rem; }
+    .lede { font-size: 1.2rem; line-height: 1.5; color: var(--pf-ink); max-width: 42rem; }
+    .muted { color: var(--pf-ink-2); }
+    .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1.6rem 0 0; }
+    .button { display: inline-flex; align-items: center; gap: .5rem; padding: .55rem 1rem; border-radius: 8px; border: 1px solid var(--pf-line-strong); background: var(--pf-surface); color: var(--pf-ink); text-decoration: none; font-weight: 500; font-size: .95rem; }
+    .button:hover { border-color: var(--pf-accent); color: var(--pf-accent); }
+    .button.primary { background: var(--pf-accent); border-color: var(--pf-accent); color: var(--pf-bg); }
+    .button.primary:hover { background: var(--pf-accent-ink); border-color: var(--pf-accent-ink); color: var(--pf-bg); }
+    .button svg { width: 18px; height: 18px; fill: currentColor; }
+    section { padding: 2.6rem 0 0; margin-top: 2.6rem; border-top: 1px solid var(--pf-line); }
+    .facts { display: flex; flex-wrap: wrap; gap: 1px; margin: 2.4rem 0 0; background: var(--pf-line); border: 1px solid var(--pf-line); border-radius: var(--pf-radius); overflow: hidden; }
+    .facts div { flex: 1 1 9rem; background: var(--pf-surface); padding: .9rem 1rem; }
+    .facts dt { font: 500 .7rem/1.4 var(--pf-mono); text-transform: uppercase; letter-spacing: .07em; color: var(--pf-muted); }
+    .facts dd { margin: .2rem 0 0; font-weight: 500; line-height: 1.35; }
+    figure { margin: 1.4rem 0; }
+    figcaption { font-size: .88rem; color: var(--pf-muted); margin-top: .5rem; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+    .card { background: var(--pf-surface); border: 1px solid var(--pf-line); border-radius: var(--pf-radius); padding: 1rem 1.1rem; }
+    .card h3 { margin: .2rem 0 .5rem; }
+    .card p { color: var(--pf-ink-2); font-size: .96rem; margin: 0; }
+    code { font: .88em var(--pf-mono); background: var(--pf-surface-2); padding: .1em .35em; border-radius: 4px; }
+    pre { margin: 1rem 0; padding: 1rem 1.1rem; background: var(--pf-surface); border: 1px solid var(--pf-line); border-radius: var(--pf-radius); overflow-x: auto; font: 13.5px/1.6 var(--pf-mono); color: var(--pf-ink); }
+    pre code { background: none; padding: 0; font-size: inherit; }
+    pre .c { color: var(--pf-muted); }
+    pre .k { color: var(--pf-accent); }
+    .steps { padding-left: 1.2rem; }
+    .steps li { margin-bottom: .8rem; }
+    .limits { padding-left: 1.2rem; color: var(--pf-ink-2); }
+    .limits li { margin-bottom: .6rem; }
+    .limits strong { color: var(--pf-ink); }
+    .back { margin-top: 3rem; font-size: .95rem; }
+    @media (max-width: 640px) {
+      main { padding-top: 2.4rem; }
+      .two { grid-template-columns: 1fr; }
+    }
+  </style>
+<title>Homemade ls · Gabriel Lanoux</title>
+  <!-- seo -->
+  <link rel="canonical" href="https://glanoux-research.github.io/projects/ls.html">
+  <meta property="og:site_name" content="Gabriel Lanoux">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Homemade ls · Gabriel Lanoux">
+  <meta property="og:description" content="A homemade version of the Unix ls command, written by hand in C to see what opendir and readdir actually return. By Gabriel Lanoux.">
+  <meta property="og:url" content="https://glanoux-research.github.io/projects/ls.html">
+  <meta property="og:image" content="https://glanoux-research.github.io/assets/thumbs/ls.jpg">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Homemade ls · Gabriel Lanoux">
+  <meta name="twitter:description" content="A homemade version of the Unix ls command, written by hand in C to see what opendir and readdir actually return. By Gabriel Lanoux.">
+  <meta name="twitter:image" content="https://glanoux-research.github.io/assets/thumbs/ls.jpg">
+  <script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "CreativeWork",
+   "@id": "https://glanoux-research.github.io/projects/ls.html",
+   "url": "https://glanoux-research.github.io/projects/ls.html",
+   "name": "Homemade ls",
+   "headline": "Homemade ls",
+   "description": "A homemade version of the Unix ls command, written by hand in C to see what opendir and readdir actually return. By Gabriel Lanoux.",
+   "image": "https://glanoux-research.github.io/assets/thumbs/ls.jpg",
+   "author": {
+    "@type": "Person",
+    "@id": "https://glanoux-research.github.io/#person",
+    "name": "Gabriel Lanoux",
+    "url": "https://glanoux-research.github.io/"
+   },
+   "inLanguage": "en",
+   "isPartOf": {
+    "@id": "https://glanoux-research.github.io/#website"
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Home",
+     "item": "https://glanoux-research.github.io/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Projects",
+     "item": "https://glanoux-research.github.io/projects/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "Homemade ls",
+     "item": "https://glanoux-research.github.io/projects/ls.html"
+    }
+   ]
+  }
+ ]
+}
+</script>
+  <!-- /seo -->
+</head>
+<body>
+<nav class="pf-bar" aria-label="Main navigation"><a class="pf-name" href="/">Gabriel Lanoux</a><span class="pf-links"><a class="pf-active" href="/projects/" data-fr="Projets">Projects</a><a href="/about/" data-fr="Parcours">About</a><a href="/blog/">Blog</a><a href="/contact/">Contact</a></span><span class="pf-current">Homemade ls</span></nav><script>try{if(localStorage.getItem('portfolio-lang')==='fr')document.querySelectorAll('.pf-bar [data-fr]').forEach(function(a){a.textContent=a.dataset.fr})}catch(e){}</script>
+
+<main id="main">
+  <header>
+    <p class="eyebrow">C · Unix · file systems · learning project</p>
+    <h1>Homemade ls</h1>
+    <p class="lede">What actually happens when you type <code>ls</code>? To find out, I wrote my own version of the command in C, by hand, and looked at what the system really hands back when a program reads a directory.</p>
+    <div class="actions">
+      <a class="button primary" href="https://github.com/glanoux-research/funls" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Code on GitHub</a>
+      <a class="button" href="#how-it-works">How it works</a>
+    </div>
+    <dl class="facts">
+      <div><dt>Language</dt><dd>C, one 86-line file</dd></div>
+      <div><dt>API</dt><dd><code>dirent.h</code>: opendir, readdir</dd></div>
+      <div><dt>Options</dt><dd><code>-a</code> and <code>-l</code></dd></div>
+      <div><dt>Build</dt><dd><code>make</code>, gcc with <code>-Wall -Wextra</code></dd></div>
+    </dl>
+  </header>
+
+  <section aria-labelledby="why">
+    <h2 id="why">Why I built it</h2>
+    <p class="muted"><code>ls</code> is one of the first commands anyone learns, and one of the least questioned. I wanted to see what sits underneath it, so I read the professional version in <a href="https://github.com/coreutils/coreutils/blob/master/src/ls.c" target="_blank" rel="noopener noreferrer">GNU coreutils</a> and then wrote the smallest version I could understand line by line. It is a fun, educational project to practise C and learn how a file system exposes its directories.</p>
+  </section>
+
+  <section aria-labelledby="how-it-works">
+    <h2 id="how-it-works">How it works</h2>
+    <div class="two">
+      <div class="card">
+        <p class="label">Step 1 · arguments</p>
+        <h3>Parse the options</h3>
+        <p>A small function walks through the command-line arguments and turns <code>-a</code> and <code>-l</code> into flags in an array allocated with <code>malloc</code>. Anything else is ignored.</p>
+      </div>
+      <div class="card">
+        <p class="label">Step 2 · directory</p>
+        <h3>Read the entries</h3>
+        <p>The program opens the current directory with <code>opendir(".")</code> and calls <code>readdir</code> until it returns <code>NULL</code>. Each call gives one <code>struct dirent</code>: the entry’s name, inode number, offset, record length and type.</p>
+      </div>
+      <div class="card">
+        <p class="label">Step 3 · filter</p>
+        <h3>Hide the dotfiles</h3>
+        <p>Without <code>-a</code>, any name starting with <code>.</code> is skipped, which also hides the <code>.</code> and <code>..</code> entries. With <code>-a</code>, everything <code>readdir</code> returns is printed.</p>
+      </div>
+      <div class="card">
+        <p class="label">Step 4 · print</p>
+        <h3>Short or raw long format</h3>
+        <p>By default each line is just the name. With <code>-l</code>, the program prints the raw fields of the <code>dirent</code> record instead: inode, name, offset, record length and type.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="core">
+    <h2 id="core">The core loop</h2>
+    <p class="muted">The heart of the program, slightly shortened:</p>
+<pre><code>DIR *dir = opendir(<span class="k">"."</span>);
+<span class="k">if</span> (dir == NULL) { perror(<span class="k">"opendir"</span>); <span class="k">return</span> 1; }
+
+<span class="k">struct</span> dirent *entry;
+<span class="k">while</span> ((entry = readdir(dir)) != NULL) {
+    <span class="k">if</span> (!show_all &amp;&amp; entry-&gt;d_name[0] == <span class="k">'.'</span>)
+        <span class="k">continue</span>;                               <span class="c">// hidden unless -a</span>
+    <span class="k">if</span> (long_format)                            <span class="c">// -l: raw dirent fields</span>
+        printf(<span class="k">"\t %ld %s %ld %d %d\n"</span>, entry-&gt;d_ino, entry-&gt;d_name,
+               entry-&gt;d_off, entry-&gt;d_reclen, entry-&gt;d_type);
+    <span class="k">else</span>
+        printf(<span class="k">"\t %s\n"</span>, entry-&gt;d_name);
+}
+closedir(dir);</code></pre>
+    <p class="muted">In the repository the two options are stored in an <code>int</code> array returned by <code>parse_arguments</code>; here they are named <code>show_all</code> and <code>long_format</code> for readability.</p>
+  </section>
+
+  <section aria-labelledby="run">
+    <h2 id="run">Running it</h2>
+    <p class="muted">Clone the repository, run <code>make</code>, and call the program from the directory you want to list. This is real output in a small test folder:</p>
+<pre><code><span class="k">$</span> make
+<span class="c">gcc -Wall -Wextra -O0 ls.c -o ls</span>
+<span class="k">$</span> ./ls
+	 ls.c
+	 src
+	 Makefile
+	 README.md
+<span class="k">$</span> ./ls -a
+	 ls.c
+	 .gitignore
+	 src
+	 Makefile
+	 .
+	 ..
+	 README.md
+<span class="k">$</span> ./ls -l
+	 18229863 ls.c 4273331807714134876 24 8
+	 18229860 src 6572841901607339149 24 4
+	 18229862 Makefile 7827066046285994127 32 8
+	 18229861 README.md 9223372036854775807 32 8</code></pre>
+    <p class="muted">The order is whatever <code>readdir</code> returns, not alphabetical. In the <code>-l</code> output, the last number is the entry type: 8 for a regular file, 4 for a directory.</p>
+  </section>
+
+  <section aria-labelledby="limits">
+    <h2 id="limits">Limits</h2>
+    <ul class="limits">
+      <li><strong>Current directory only.</strong> The program always lists <code>.</code>; a path given on the command line is ignored.</li>
+      <li><strong>No sorting.</strong> Entries appear in the order the file system returns them.</li>
+      <li><strong><code>-l</code> is not the real long format.</strong> It shows the raw <code>dirent</code> fields, not permissions, owner, size or dates, which would need a call to <code>stat</code> for each entry.</li>
+      <li><strong>Options must be separate.</strong> <code>-a -l</code> works, but <code>-la</code> is not recognised and is silently ignored.</li>
+      <li><strong>A learning project.</strong> It is not optimised yet and is not meant to replace the system <code>ls</code>.</li>
+    </ul>
+    <p class="back"><a href="/projects/">← All projects</a> · <a href="https://github.com/glanoux-research/funls" target="_blank" rel="noopener noreferrer">Code on GitHub</a></p>
+  </section>
+</main>
+</body>
+</html>
